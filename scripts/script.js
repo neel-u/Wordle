@@ -2,6 +2,7 @@ import {dictionary, targetWords} from './data/dictionary.js';
 
 const WORD_LENGTH = 5;
 const MAX_GUESSES = 6;
+const FLIP_ANIMATION_DURATION = 500;
 
 const targetWord = targetWords[Math.floor(Math.random() * targetWords.length)];
 
@@ -83,43 +84,75 @@ function submitGuess(){
 }
 
 function checkGuess(guess){
+  stopInteraction();
+
   const targetLetters = targetWord.split('');
   const currentTiles = guessGrid[currentRowIndex];
+  const states = [];
 
   for(let i = 0; i < WORD_LENGTH; i++){
     if(guess[i] === targetLetters[i]){
-      currentTiles[i].dataset.state = 'correct';
-      updateKeyboard(guess[i], 'correct');
+      states[i] = 'correct';
       targetLetters[i] = null;
     }
   }
 
   for(let i = 0; i < WORD_LENGTH; i++){
-    if(currentTiles[i].dataset.state !== 'correct'){
+    if(states[i] !== 'correct'){
       if(targetLetters.includes(guess[i])){
-        currentTiles[i].dataset.state = 'present';
-        updateKeyboard(guess[i], 'present');
+        states[i] = 'present';
         targetLetters[targetLetters.indexOf(guess[i])] = null;
       }else{
-        currentTiles[i].dataset.state = 'absent';
-        updateKeyboard(guess[i], 'absent');
+        states[i] = 'absent';
       }
     }
   }
 
+  currentTiles.forEach((tile, index) => {
+    flipTiles(tile, index, guess, states);
+  });
+}
+
+function didYouGetIt(guess){
   if(guess === targetWord){
-    showMessage('Awesome');
-    stopInteraction();
+    showMessage('Awesome', 3000);
     return;
   }
 
   currentRowIndex += 1;
   currentTileIndex = 0;
 
-  if (currentRowIndex >= MAX_GUESSES) {
-    showMessage(targetWord, Infinity);
-    stopInteraction();
-  }
+  if (currentRowIndex >= MAX_GUESSES)
+    showMessage(targetWord.toUpperCase(), Infinity);
+  else
+    startInteraction();
+}
+
+function shakeTiles(tiles){
+  tiles.forEach((tile) => {
+    tile.classList.add('shake');
+    tile.addEventListener('animationend', () => {
+      tile.classList.remove('shake');
+    }, {once: true});
+  });
+}
+
+function flipTiles(tile, index, guess, states){
+  setTimeout(() => {
+    tile.classList.add('flip');
+  }, index * FLIP_ANIMATION_DURATION / 2);
+
+  tile.addEventListener('transitionend', () => {
+    tile.classList.remove('flip');
+    tile.dataset.state = states[index];
+    updateKeyboard(tile.textContent, states[index]);
+
+    if(index === WORD_LENGTH - 1){
+      tile.addEventListener('transitionend', () => {
+        didYouGetIt(guess);
+      }, {once: true});
+    }
+  }, {once: true});
 }
 
 function updateKeyboard(key, state){
@@ -147,13 +180,4 @@ function showMessage(message, duration = 1000){
       messageElement.remove();
     });
   }, duration);
-}
-
-function shakeTiles(tiles){
-  tiles.forEach((tile) => {
-    tile.classList.add('shake');
-    tile.addEventListener('animationend', () => {
-      tile.classList.remove('shake');
-    }, {once: true});
-  });
 }
