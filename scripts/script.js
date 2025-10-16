@@ -68,6 +68,7 @@ function deleteLetter(){
 function submitGuess(){
   if(currentTileIndex !== WORD_LENGTH){
     showMessage('Not enough letters');
+    shakeTiles(guessGrid[currentRowIndex]);
     return;
   }
 
@@ -75,6 +76,7 @@ function submitGuess(){
 
   if(!dictionary.includes(currentGuess)){
     showMessage('Not in word list');
+    shakeTiles(guessGrid[currentRowIndex]);
     return;
   }
   checkGuess(currentGuess);
@@ -145,4 +147,13 @@ function showMessage(message, duration = 1000){
       messageElement.remove();
     });
   }, duration);
+}
+
+function shakeTiles(tiles){
+  tiles.forEach((tile) => {
+    tile.classList.add('shake');
+    tile.addEventListener('animationend', () => {
+      tile.classList.remove('shake');
+    }, {once: true});
+  });
 }
