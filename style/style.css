@@ -112,3 +112,34 @@ body {
   border: none;
   background-color: hsl(115, 29%, 43%);
 }
+
+.message-container {
+  position: fixed;
+  top: 7vh;
+  left: 50vw;
+  transform: translateX(-50%);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.message {
+  pointer-events: none;
+  background-color: hsl(204, 7%, 85%);
+  font-size: .85em;
+  font-weight: bold;
+  padding: .74em;
+  border-radius: .25em;
+  opacity: 1;
+  transition: opacity 500ms ease-in-out;
+  margin-bottom: 0.5em;
+}
+
+.message:last-child {
+  margin-bottom: 0;
+}
+
+.message.hide {
+  opacity: 0;
+}

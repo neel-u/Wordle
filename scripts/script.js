@@ -7,6 +7,7 @@ const targetWord = targetWords[Math.floor(Math.random() * targetWords.length)];
 
 const board = document.querySelector('.js-board');
 const keyboard = document.querySelector('.js-keyboard');
+const messageContainer = document.querySelector('.js-message-container');
 const allTiles = Array.from(board.querySelectorAll('.js-tile'));
 
 const guessGrid = [];
@@ -66,14 +67,14 @@ function deleteLetter(){
 
 function submitGuess(){
   if(currentTileIndex !== WORD_LENGTH){
-    alert('not enough letters');
+    showMessage('Not enough letters');
     return;
   }
 
   const currentGuess = guessGrid[currentRowIndex].map(tile => tile.textContent).join('');
 
   if(!dictionary.includes(currentGuess)){
-    alert('not in word list');
+    showMessage('Not in word list');
     return;
   }
   checkGuess(currentGuess);
@@ -105,7 +106,7 @@ function checkGuess(guess){
   }
 
   if(guess === targetWord){
-    alert('you win');
+    showMessage('Awesome');
     stopInteraction();
     return;
   }
@@ -114,7 +115,7 @@ function checkGuess(guess){
   currentTileIndex = 0;
 
   if (currentRowIndex >= MAX_GUESSES) {
-    alert(`better luck next time, The word was: ${targetWord}`);
+    showMessage(targetWord, Infinity);
     stopInteraction();
   }
 }
@@ -128,4 +129,20 @@ function updateKeyboard(key, state){
 
   keyElement.classList.remove('present', 'absent');
   keyElement.classList.add(state);
+}
+
+function showMessage(message, duration = 1000){
+  const messageElement = document.createElement('div');
+  messageElement.textContent = message;
+  messageElement.classList.add('message');
+  messageContainer.prepend(messageElement);
+
+  if(duration === Infinity) return;
+
+  setTimeout(() => {
+    messageElement.classList.add('hide');
+    messageElement.addEventListener('transitionend', () => {
+      messageElement.remove();
+    });
+  }, duration);
 }
