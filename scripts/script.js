@@ -6,6 +6,7 @@ const MAX_GUESSES = 6;
 const targetWord = targetWords[Math.floor(Math.random() * targetWords.length)];
 
 const board = document.querySelector('.js-board');
+const keyboard = document.querySelector('.js-keyboard');
 const allTiles = Array.from(board.querySelectorAll('.js-tile'));
 
 const guessGrid = [];
@@ -38,7 +39,7 @@ function handleMouseClick(eve){
 function handleKeyPress(eve){
   const key = eve.key;
   if (key.match(/^[a-zA-Z]$/))
-    addLetter(key.toUpperCase());
+    addLetter(key.toLowerCase());
   else if (key === "Backspace" || key === "Delete")
     deleteLetter();
   else if (key === "Enter")
@@ -64,5 +65,67 @@ function deleteLetter(){
 }
 
 function submitGuess(){
-  
+  if(currentTileIndex !== WORD_LENGTH){
+    alert('not enough letters');
+    return;
+  }
+
+  const currentGuess = guessGrid[currentRowIndex].map(tile => tile.textContent).join('');
+
+  if(!dictionary.includes(currentGuess)){
+    alert('not in word list');
+    return;
+  }
+  checkGuess(currentGuess);
+}
+
+function checkGuess(guess){
+  const targetLetters = targetWord.split('');
+  const currentTiles = guessGrid[currentRowIndex];
+
+  for(let i = 0; i < WORD_LENGTH; i++){
+    if(guess[i] === targetLetters[i]){
+      currentTiles[i].dataset.state = 'correct';
+      updateKeyboard(guess[i], 'correct');
+      targetLetters[i] = null;
+    }
+  }
+
+  for(let i = 0; i < WORD_LENGTH; i++){
+    if(currentTiles[i].dataset.state !== 'correct'){
+      if(targetLetters.includes(guess[i])){
+        currentTiles[i].dataset.state = 'present';
+        updateKeyboard(guess[i], 'present');
+        targetLetters[targetLetters.indexOf(guess[i])] = null;
+      }else{
+        currentTiles[i].dataset.state = 'absent';
+        updateKeyboard(guess[i], 'absent');
+      }
+    }
+  }
+
+  if(guess === targetWord){
+    alert('you win');
+    stopInteraction();
+    return;
+  }
+
+  currentRowIndex += 1;
+  currentTileIndex = 0;
+
+  if (currentRowIndex >= MAX_GUESSES) {
+    alert(`better luck next time, The word was: ${targetWord}`);
+    stopInteraction();
+  }
+}
+
+function updateKeyboard(key, state){
+  const keyElement = keyboard.querySelector(`[data-key='${key}']`);
+
+  const currentState = keyElement.classList;
+  if(currentState.contains('correct')) return;
+  if(currentState.contains('present') && state === 'absent') return;
+
+  keyElement.classList.remove('present', 'absent');
+  keyElement.classList.add(state);
 }
