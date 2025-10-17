@@ -54,6 +54,12 @@ function addLetter(letter){
   const tile = guessGrid[currentRowIndex][currentTileIndex];
   tile.textContent = letter;
   tile.dataset.state = 'active';
+
+  tile.classList.add('pop');
+  tile.addEventListener('animationend', () => {
+    tile.classList.remove('pop');
+  }, {once: true});
+
   currentTileIndex += 1;
 }
 

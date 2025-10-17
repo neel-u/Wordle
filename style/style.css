@@ -148,6 +148,16 @@ body {
   }
 }
 
+.tile.pop {
+  animation: pop 100ms linear;
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.15);
+  }
+}
+
 .message-container {
   position: fixed;
   top: 7vh;
