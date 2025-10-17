@@ -3,6 +3,7 @@ import {dictionary, targetWords} from './data/dictionary.js';
 const WORD_LENGTH = 5;
 const MAX_GUESSES = 6;
 const FLIP_ANIMATION_DURATION = 500;
+const DANCE_ANIMATION_DURATION = 500;
 
 const targetWord = targetWords[Math.floor(Math.random() * targetWords.length)];
 
@@ -122,6 +123,7 @@ function checkGuess(guess){
 function didYouGetIt(guess){
   if(guess === targetWord){
     showMessage('Awesome', 3000);
+    danceTiles(guessGrid[currentRowIndex]);
     return;
   }
 
@@ -159,6 +161,17 @@ function flipTiles(tile, index, guess, states){
       }, {once: true});
     }
   }, {once: true});
+}
+
+function danceTiles(tiles){
+  tiles.forEach((tile, index) => {
+    setTimeout(() => {
+      tile.classList.add('dance');
+      tile.addEventListener('animationend', () => {
+        tile.classList.remove('dance');
+      }, {once: true});
+    }, index * DANCE_ANIMATION_DURATION / 5);
+  });
 }
 
 function updateKeyboard(key, state){
